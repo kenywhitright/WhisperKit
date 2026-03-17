@@ -183,6 +183,11 @@ public struct DecodingOptions: Codable, Sendable {
     public var concurrentWorkerCount: Int
     public var chunkingStrategy: ChunkingStrategy?
 
+    /// Optional additive logit bias for guided decoding.
+    /// Maps token IDs to bias values added to logits before sampling.
+    /// Positive values boost specific tokens; used for biasing toward known text.
+    public var logitBias: [Int: Float]?
+
     public init(
         verbose: Bool = false,
         task: DecodingTask = .transcribe,
@@ -211,7 +216,8 @@ public struct DecodingOptions: Codable, Sendable {
         firstTokenLogProbThreshold: Float? = -1.5,
         noSpeechThreshold: Float? = 0.6,
         concurrentWorkerCount: Int? = nil,
-        chunkingStrategy: ChunkingStrategy? = nil
+        chunkingStrategy: ChunkingStrategy? = nil,
+        logitBias: [Int: Float]? = nil
     ) {
         self.verbose = verbose
         self.task = task
@@ -247,5 +253,6 @@ public struct DecodingOptions: Codable, Sendable {
         self.concurrentWorkerCount = concurrentWorkerCount ?? 4
         #endif
         self.chunkingStrategy = chunkingStrategy
+        self.logitBias = logitBias
     }
 }

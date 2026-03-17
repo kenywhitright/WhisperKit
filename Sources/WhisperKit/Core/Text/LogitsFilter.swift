@@ -275,3 +275,26 @@ open class LanguageLogitsFilter: LogitsFiltering {
         return indexes
     }
 }
+
+/// Applies additive bias to specific token logits for guided decoding.
+/// Used to boost known-text tokens without penalizing off-script words.
+open class LogitBiasFilter: LogitsFiltering {
+    public let logitBias: [Int: Float]
+
+    public init(logitBias: [Int: Float]) {
+        self.logitBias = logitBias
+    }
+
+    public func filterLogits(_ logits: MLMultiArray, withTokens tokens: [Int]) -> MLMultiArray {
+        precondition(logits.shape.count == 3 && logits.shape[0] == 1 && logits.shape[1] == 1, "Must have [1, 1, n] shape")
+        let vocabSize = logits.shape[2].intValue
+        logits.withUnsafeMutableBufferPointer(ofType: FloatType.self) { ptr, strides in
+            let stride = strides[2]
+            for (tokenId, bias) in logitBias {
+                guard tokenId >= 0 && tokenId < vocabSize else { continue }
+                ptr[tokenId * stride] += FloatType(bias)
+            }
+        }
+        return logits
+    }
+}

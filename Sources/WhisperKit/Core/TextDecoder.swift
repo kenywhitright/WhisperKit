@@ -1085,7 +1085,11 @@ open class TextDecoder: TextDecoding, WhisperMLModel {
                 )
             )
         }
-        
+
+        if let logitBias = options.logitBias, !logitBias.isEmpty {
+            allFilters.append(LogitBiasFilter(logitBias: logitBias))
+        }
+
         return allFilters
     }
 }
